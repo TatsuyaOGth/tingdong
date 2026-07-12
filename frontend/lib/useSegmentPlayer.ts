@@ -11,7 +11,7 @@ export const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1.0] as const;
  *
  * 元音声1本を <audio> で持ち、区間の start_time〜end_time をシーク再生する。
  * - カードタップ → その区間の頭にシークして再生
- * - リピートON → 現在区間をループ / OFF → 表示中リストを順に連続再生
+ * - 連続再生OFF（既定）→ 現在区間をループ / ON → 表示中リストを順送り
  * - segments には「表示中の（フィルタ後の）区間」を渡す。連続再生の対象範囲が
  *   表示フィルタと連動する（仕様14.3）
  */
@@ -19,19 +19,19 @@ export function useSegmentPlayer(segments: Segment[]) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  // リピートはデフォルトON（区間の繰り返し学習が主用途。端末には記憶しない）
-  const [repeat, setRepeat] = useState(true);
+  // 連続再生はデフォルトOFF（区間リピートが既定の学習スタイル。端末には記憶しない）
+  const [continuous, setContinuous] = useState(false);
   const [rate, setRate] = usePersistentState<number>("tingdong.rate", 1.0);
   const [position, setPosition] = useState(0);
 
   // timeupdate ハンドラ内での stale closure を避ける（renderの外で更新）
   const segmentsRef = useRef(segments);
   const currentIdRef = useRef(currentId);
-  const repeatRef = useRef(repeat);
+  const continuousRef = useRef(continuous);
   useEffect(() => {
     segmentsRef.current = segments;
     currentIdRef.current = currentId;
-    repeatRef.current = repeat;
+    continuousRef.current = continuous;
   });
 
   useEffect(() => {
@@ -109,7 +109,8 @@ export function useSegmentPlayer(segments: Segment[]) {
     const current = segs.find((s) => s.id === currentIdRef.current);
     if (!current || audio.paused) return;
     if (audio.currentTime >= current.end_time - 0.05) {
-      if (repeatRef.current) {
+      if (!continuousRef.current) {
+        // 連続再生OFF: 現在区間をループ
         audio.currentTime = current.start_time;
         return;
       }
@@ -152,8 +153,8 @@ export function useSegmentPlayer(segments: Segment[]) {
     audioProps,
     currentId,
     playing,
-    repeat,
-    setRepeat,
+    continuous,
+    setContinuous,
     rate,
     setRate,
     position,

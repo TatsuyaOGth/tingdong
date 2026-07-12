@@ -121,14 +121,14 @@ export function PlayerBar({
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => player.setRepeat(!player.repeat)}
+              onClick={() => player.setContinuous(!player.continuous)}
               className={`whitespace-nowrap rounded-full border px-2.5 py-[5px] text-xs font-bold ${
-                player.repeat
+                player.continuous
                   ? "border-player-border bg-accent/15 text-accent"
                   : "border-player-border text-player-text"
               }`}
             >
-              🔁 リピート
+              ⏩ 連続再生
             </button>
             {!expanded && (
               <span className="rounded-full border border-player-border px-2.5 py-[5px] text-xs font-bold text-player-text">
