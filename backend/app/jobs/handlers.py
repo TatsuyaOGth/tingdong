@@ -20,6 +20,16 @@ def _dictionary_entries(conn) -> list[tuple[str, str]]:
     return [(r["hanzi"], r["pinyin"]) for r in rows]
 
 
+def _ollama_settings(conn) -> tuple[str | None, bool]:
+    """翻訳・補正に使うモデルと思考モード設定を app_settings から取得する。"""
+    row = conn.execute(
+        "SELECT ollama_model, ollama_think FROM app_settings WHERE id = 'default'"
+    ).fetchone()
+    if row is None:
+        return None, False
+    return row["ollama_model"], bool(row["ollama_think"])
+
+
 def _set_run_status(conn, run_id: str, status: str) -> None:
     conn.execute(
         "UPDATE transcription_runs SET status = ? WHERE id = ?", (status, run_id)
@@ -153,7 +163,8 @@ def handle_translate(jq: JobQueue, job: Job) -> None:
                 (run_id,),
             ).fetchall()
 
-        translator = get_translator()
+        model, think = _ollama_settings(conn)
+        translator = get_translator(model=model, think=think)
         for row in rows:
             text = row["corrected_chinese"] or row["raw_chinese"]
             translated = translator.translate([text], src="zh", dest="ja")[0]
@@ -191,7 +202,10 @@ def handle_correct(jq: JobQueue, job: Job) -> None:
             (n["corrected_chinese"] or n["raw_chinese"]) for n in neighbors
         )
         text = seg["corrected_chinese"] or seg["raw_chinese"]
-        suggestion = get_corrector().suggest_correction(text, context)
+        model, think = _ollama_settings(conn)
+        suggestion = get_corrector(model=model, think=think).suggest_correction(
+            text, context
+        )
         candidate = {
             "id": str(uuid.uuid4()),
             "segment_id": segment_id,

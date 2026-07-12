@@ -2,6 +2,9 @@
 
 クラウド切替時も送るのは文字起こしテキストのみ（音声は送らない）という
 方針（仕様第4章）に合わせ、ここでもテキストだけを扱う。
+
+使用モデルと思考モード(think)は app_settings で管理し、呼び出し側
+（ジョブハンドラ）から渡される。未指定時は環境変数の初期値を使う。
 """
 
 import json
@@ -14,22 +17,52 @@ from .base import CorrectionSuggestion
 _TIMEOUT = httpx.Timeout(300.0, connect=10.0)
 
 
-def _chat(messages: list[dict], *, force_json: bool = False) -> str:
+def _chat(
+    messages: list[dict],
+    *,
+    model: str,
+    think: bool,
+    force_json: bool = False,
+) -> str:
     payload: dict = {
-        "model": config.OLLAMA_MODEL,
+        "model": model,
         "messages": messages,
         "stream": False,
     }
     if force_json:
         payload["format"] = "json"
-    resp = httpx.post(
-        f"{config.OLLAMA_BASE_URL}/api/chat", json=payload, timeout=_TIMEOUT
-    )
-    resp.raise_for_status()
+    if not think:
+        # thinkingモデル（qwen3系等）の思考出力を抑止して速度を優先する
+        payload["think"] = False
+
+    def post() -> httpx.Response:
+        resp = httpx.post(
+            f"{config.OLLAMA_BASE_URL}/api/chat", json=payload, timeout=_TIMEOUT
+        )
+        resp.raise_for_status()
+        return resp
+
+    try:
+        resp = post()
+    except httpx.HTTPStatusError as e:
+        # think 非対応モデルは 400 を返すことがある。その場合は外して再試行
+        if (
+            "think" in payload
+            and e.response.status_code == 400
+            and "think" in e.response.text.lower()
+        ):
+            payload.pop("think")
+            resp = post()
+        else:
+            raise
     return resp.json()["message"]["content"].strip()
 
 
 class OllamaTranslator:
+    def __init__(self, model: str | None = None, think: bool = False):
+        self._model = model or config.OLLAMA_MODEL
+        self._think = think
+
     def translate(self, texts: list[str], *, src: str, dest: str) -> list[str]:
         results = []
         for text in texts:
@@ -44,13 +77,19 @@ class OllamaTranslator:
                         ),
                     },
                     {"role": "user", "content": text},
-                ]
+                ],
+                model=self._model,
+                think=self._think,
             )
             results.append(content)
         return results
 
 
 class OllamaCorrector:
+    def __init__(self, model: str | None = None, think: bool = False):
+        self._model = model or config.OLLAMA_MODEL
+        self._think = think
+
     def suggest_correction(self, text: str, context: str) -> CorrectionSuggestion:
         content = _chat(
             [
@@ -70,6 +109,8 @@ class OllamaCorrector:
                     "content": f"前後の文脈:\n{context}\n\n対象の文:\n{text}",
                 },
             ],
+            model=self._model,
+            think=self._think,
             force_json=True,
         )
         try:

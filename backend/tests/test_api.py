@@ -252,7 +252,7 @@ def test_translate_failure_is_surfaced_via_last_error(client, sample_wav, monkey
     """翻訳ジョブの失敗が GET /runs/{id} の last_error でUIに届く。"""
     import app.jobs.handlers as handlers
 
-    def broken_translator():
+    def broken_translator(model=None, think=False):
         raise RuntimeError("ollama down")
 
     rec = _upload(client, sample_wav)
@@ -299,6 +299,8 @@ def test_dictionary_rejects_duplicate_hanzi(client):
 def test_settings_get_and_update(client):
     settings = client.get("/settings").json()
     assert settings["id"] == "default"
+    assert settings["ollama_model"]  # 初期値がシードされている
+    assert settings["ollama_think"] == 0
     original = dict(settings)
 
     res = client.put(
@@ -307,10 +309,15 @@ def test_settings_get_and_update(client):
             "whisper_model": "mlx-community/whisper-small",
             "language_hint": "zh",
             "params_json": '{"temperature": 0.2}',
+            "ollama_model": "qwen3.5:9b-mlx",
+            "ollama_think": True,
         },
     )
     assert res.status_code == 200
-    assert res.json()["whisper_model"] == "mlx-community/whisper-small"
+    body = res.json()
+    assert body["whisper_model"] == "mlx-community/whisper-small"
+    assert body["ollama_model"] == "qwen3.5:9b-mlx"
+    assert body["ollama_think"] == 1
 
     # 戻す
     client.put(
@@ -319,5 +326,57 @@ def test_settings_get_and_update(client):
             "whisper_model": original["whisper_model"],
             "language_hint": original["language_hint"],
             "params_json": original["params_json"],
+            "ollama_model": original["ollama_model"],
+            "ollama_think": bool(original["ollama_think"]),
         },
     )
+
+
+def test_translate_uses_ollama_settings(client, sample_wav, monkeypatch):
+    """翻訳ジョブは app_settings の ollama_model / ollama_think を使う。"""
+    import app.jobs.handlers as handlers
+    from app.providers.fake import FakeTranslator
+
+    original = client.get("/settings").json()
+    client.put(
+        "/settings",
+        json={
+            "whisper_model": original["whisper_model"],
+            "language_hint": original["language_hint"],
+            "params_json": original["params_json"],
+            "ollama_model": "my-test-model",
+            "ollama_think": True,
+        },
+    )
+    captured = {}
+
+    def capturing_translator(model=None, think=False):
+        captured["model"] = model
+        captured["think"] = think
+        return FakeTranslator()
+
+    monkeypatch.setattr(handlers, "get_translator", capturing_translator)
+    try:
+        rec = _upload(client, sample_wav)
+        run_id = rec["run_id"]
+        wait_for_status(client, run_id, "done")
+        client.post(f"/runs/{run_id}/translate", json={"scope": "all"})
+        wait_until(
+            lambda: all(
+                s["japanese"]
+                for s in client.get(f"/runs/{run_id}/segments").json()
+            )
+        )
+        assert captured == {"model": "my-test-model", "think": True}
+    finally:
+        client.delete(f"/recordings/{rec['id']}")
+        client.put(
+            "/settings",
+            json={
+                "whisper_model": original["whisper_model"],
+                "language_hint": original["language_hint"],
+                "params_json": original["params_json"],
+                "ollama_model": original["ollama_model"],
+                "ollama_think": bool(original["ollama_think"]),
+            },
+        )

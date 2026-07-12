@@ -39,3 +39,6 @@ class SettingsIn(BaseModel):
     whisper_model: str
     language_hint: str | None = None
     params_json: str = "{}"
+    # 翻訳・補正（Ollama）の設定。think=False で思考モードを抑止（速度優先）
+    ollama_model: str | None = None
+    ollama_think: bool = False

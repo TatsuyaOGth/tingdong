@@ -17,24 +17,24 @@ def get_transcriber(fake: bool | None = None) -> Transcriber:
     return MlxWhisperTranscriber()
 
 
-def get_translator() -> Translator:
+def get_translator(model: str | None = None, think: bool = False) -> Translator:
     if config.FAKE:
         from .fake import FakeTranslator
 
         return FakeTranslator()
     from .ollama import OllamaTranslator
 
-    return OllamaTranslator()
+    return OllamaTranslator(model=model, think=think)
 
 
-def get_corrector() -> LlmCorrector:
+def get_corrector(model: str | None = None, think: bool = False) -> LlmCorrector:
     if config.FAKE:
         from .fake import FakeCorrector
 
         return FakeCorrector()
     from .ollama import OllamaCorrector
 
-    return OllamaCorrector()
+    return OllamaCorrector(model=model, think=think)
 
 
 def get_pinyin_generator(

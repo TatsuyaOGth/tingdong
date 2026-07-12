@@ -78,6 +78,10 @@ export interface AppSettings {
   whisper_model: string;
   language_hint: string | null;
   params_json: string;
+  /** 翻訳・補正に使うOllamaモデル名 */
+  ollama_model: string | null;
+  /** 1 = thinkingモデルの思考モードを許可（遅くなるが精度が上がる場合がある） */
+  ollama_think: 0 | 1;
   updated_at: string;
 }
 

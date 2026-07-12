@@ -13,6 +13,10 @@ import { WHISPER_MODEL_SUGGESTIONS } from "@/lib/whisperModels";
 export default function SettingsPage() {
   const { data: settings, mutate } = useSWR("settings", () => api.getSettings());
   const { data: dictionary } = useSWR("dictionary", () => api.listDictionary());
+  // インストール済みOllamaモデルの候補（Ollama未起動なら空）
+  const { data: ollamaModels } = useSWR("ollama-models", () =>
+    api.listOllamaModels(),
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col">
@@ -32,6 +36,7 @@ export default function SettingsPage() {
           <SettingsForm
             key={settings.updated_at}
             settings={settings}
+            ollamaModels={ollamaModels ?? []}
             onSaved={() => void mutate()}
           />
         )}
@@ -64,9 +69,11 @@ export default function SettingsPage() {
 
 function SettingsForm({
   settings,
+  ollamaModels,
   onSaved,
 }: {
   settings: AppSettings;
+  ollamaModels: string[];
   onSaved: () => void;
 }) {
   const [model, setModel] = useState(settings.whisper_model);
@@ -78,6 +85,8 @@ function SettingsForm({
       return "0";
     }
   });
+  const [ollamaModel, setOllamaModel] = useState(settings.ollama_model ?? "");
+  const [ollamaThink, setOllamaThink] = useState(settings.ollama_think === 1);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -89,6 +98,8 @@ function SettingsForm({
         params_json: JSON.stringify({
           temperature: Number.parseFloat(temperature) || 0,
         }),
+        ollama_model: ollamaModel.trim() || null,
+        ollama_think: ollamaThink,
       });
       onSaved();
       toast("設定を保存しました");
@@ -145,6 +156,50 @@ function SettingsForm({
           className={field}
         />
       </div>
+
+      <div className="my-1 border-t border-line-soft" />
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-sm font-bold">翻訳・補正（Ollama）</h2>
+        <p className="text-[11px] leading-relaxed text-faint">
+          翻訳と補正候補の生成に使うローカルLLMの設定
+        </p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <div className={label}>Ollamaモデル</div>
+        <input
+          value={ollamaModel}
+          onChange={(e) => setOllamaModel(e.target.value)}
+          list="ollama-models"
+          placeholder="例: qwen2.5:7b-instruct"
+          className={field}
+        />
+        <datalist id="ollama-models">
+          {ollamaModels.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
+        {ollamaModels.length > 0 && (
+          <div className="text-[10px] leading-relaxed text-faint">
+            インストール済み: {ollamaModels.join(" / ")}
+          </div>
+        )}
+      </div>
+      <label className="flex cursor-pointer items-start gap-2.5">
+        <input
+          type="checkbox"
+          checked={ollamaThink}
+          onChange={(e) => setOllamaThink(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-accent"
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-medium">思考モード（think）を許可</span>
+          <span className="text-[10px] leading-relaxed text-faint">
+            qwen3系などのthinkingモデルで精度が上がる場合がありますが、
+            翻訳・補正が大幅に遅くなります。通常はオフ推奨
+          </span>
+        </span>
+      </label>
+
       <button
         onClick={() => void save()}
         disabled={saving || !model.trim()}

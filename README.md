@@ -16,7 +16,7 @@
 
 - macOS (Apple Silicon) / [uv](https://docs.astral.sh/uv/) / Node.js 20+ / FFmpeg（`brew install ffmpeg`）
 - 文字起こし: MLX Whisper（初回実行時にモデルを自動ダウンロード）
-- 翻訳・補正: [Ollama](https://ollama.com)（`ollama pull qwen2.5:7b-instruct` などモデルは任意。環境変数 `OLLAMA_MODEL` で指定）
+- 翻訳・補正: [Ollama](https://ollama.com)（`ollama pull qwen2.5:7b-instruct` などモデルは任意。使用モデルは設定画面で指定・保存できる）
 
 ## セットアップと起動
 
@@ -48,7 +48,7 @@ cd frontend && npm run dev
 | `TINGDONG_FAKE` | - | `1` で開発用フェイクプロバイダ（固定の文字起こし・翻訳） |
 | `TINGDONG_FAKE_DELAY` | `0` | フェイク文字起こしの擬似処理秒数 |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama のURL |
-| `OLLAMA_MODEL` | `qwen2.5:7b-instruct` | 翻訳・補正に使うモデル |
+| `OLLAMA_MODEL` | `qwen2.5:7b-instruct` | 翻訳・補正モデルの初期値（起動後は設定画面で変更・保存） |
 | `TINGDONG_WHISPER_MODEL` | `mlx-community/whisper-large-v3` | デフォルト設定のシード値（起動後は設定画面で変更） |
 
 ## テスト
@@ -64,3 +64,4 @@ cd frontend && npm run lint && npm run build
 - iOS Safari は `playbackRate` 0.5 未満をクランプする場合がある（0.25×は実機確認）
 - 低信頼判定の閾値（`avg_logprob < -0.8` / `compression_ratio > 2.2`）は初期値。実録音で校正する（backend/app/services/risk.py）
 - ピンイン辞書の変更を既存録音へ反映するには、学習画面の⋯メニュー「ピンインを再生成」を実行
+- 翻訳・補正は既定で思考モードを抑止（`think: false`）する。qwen3系などの thinking モデルでも高速に動くが、設定画面の「思考モード（think）を許可」で有効化もできる（think非対応モデルには自動でパラメータを外して再試行）

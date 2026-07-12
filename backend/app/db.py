@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS app_settings (
   whisper_model TEXT NOT NULL,
   language_hint TEXT,
   params_json TEXT NOT NULL,
+  ollama_model TEXT,
+  ollama_think INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL
 );
 """
@@ -107,18 +109,35 @@ def init_db() -> None:
                 "[db] pinyin_dictionary に重複した hanzi が存在するため"
                 " UNIQUEインデックスを作成できませんでした。重複を整理してください。"
             )
-        # デフォルト文字起こし設定を1行だけシード（仕様3.6）
+        # 既存DBに Ollama 設定カラムがなければ追加する（後付けマイグレーション）
+        columns = {
+            r["name"] for r in conn.execute("PRAGMA table_info(app_settings)")
+        }
+        if "ollama_model" not in columns:
+            conn.execute("ALTER TABLE app_settings ADD COLUMN ollama_model TEXT")
+        if "ollama_think" not in columns:
+            conn.execute(
+                "ALTER TABLE app_settings ADD COLUMN ollama_think INTEGER NOT NULL DEFAULT 0"
+            )
+        conn.execute(
+            "UPDATE app_settings SET ollama_model = ? WHERE ollama_model IS NULL",
+            (config.OLLAMA_MODEL,),
+        )
+
+        # デフォルト設定を1行だけシード（仕様3.6。Ollama設定も同じ行に持つ）
         row = conn.execute(
             "SELECT id FROM app_settings WHERE id = 'default'"
         ).fetchone()
         if row is None:
             conn.execute(
-                "INSERT INTO app_settings (id, whisper_model, language_hint, params_json, updated_at)"
-                " VALUES ('default', ?, ?, ?, ?)",
+                "INSERT INTO app_settings"
+                " (id, whisper_model, language_hint, params_json, ollama_model, ollama_think, updated_at)"
+                " VALUES ('default', ?, ?, ?, ?, 0, ?)",
                 (
                     config.DEFAULT_WHISPER_MODEL,
                     config.DEFAULT_LANGUAGE_HINT,
                     config.DEFAULT_PARAMS_JSON,
+                    config.OLLAMA_MODEL,
                     now_iso(),
                 ),
             )

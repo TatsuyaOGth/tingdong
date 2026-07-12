@@ -107,5 +107,8 @@ export const api = {
     whisper_model: string;
     language_hint: string | null;
     params_json: string;
+    ollama_model: string | null;
+    ollama_think: boolean;
   }) => request<AppSettings>("/settings", json("PUT", settings)),
+  listOllamaModels: () => request<string[]>("/settings/ollama-models"),
 };
