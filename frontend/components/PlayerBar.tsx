@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formatClock, formatDuration } from "@/lib/format";
+import { formatClock } from "@/lib/format";
+import type { Segment } from "@/lib/types";
 import { PLAYBACK_RATES, type SegmentPlayer } from "@/lib/useSegmentPlayer";
 
 function Toggle({
@@ -31,23 +32,34 @@ function Toggle({
 }
 
 /** 下部固定プレイヤーバー（モック1c/1d・仕様14.3）。
- * 常時は再生系のみ1段。⌃ でピンイン/翻訳トグル＋速度4段を展開。 */
+ * 常時は再生系のみ1段。⌃ でピンイン/翻訳トグル＋速度4段を展開。
+ * シークバーは再生中の区間に限定し、区間内の相対時間で表示する。 */
 export function PlayerBar({
   player,
-  duration,
+  currentSegment,
   showPinyin,
   setShowPinyin,
   showJapanese,
   setShowJapanese,
 }: {
   player: SegmentPlayer;
-  duration: number | null;
+  currentSegment: Segment | null;
   showPinyin: boolean;
   setShowPinyin: (v: boolean) => void;
   showJapanese: boolean;
   setShowJapanese: (v: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+
+  const segLength = currentSegment
+    ? currentSegment.end_time - currentSegment.start_time
+    : 0;
+  const segElapsed = currentSegment
+    ? Math.min(
+        segLength,
+        Math.max(0, player.position - currentSegment.start_time),
+      )
+    : 0;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 bg-player pb-[env(safe-area-inset-bottom)]">
@@ -133,29 +145,36 @@ export function PlayerBar({
           </div>
         </div>
 
+        {/* 区間限定シークバー（区間内の相対時間で表示） */}
         <div className="flex items-center gap-2.5 text-[10px] text-soft">
           <span className="w-8 text-right tabular-nums">
-            {formatClock(player.position)}
+            {formatClock(segElapsed)}
           </span>
           <div
-            className="relative h-1 flex-1 cursor-pointer rounded-full bg-player-line"
+            className={`relative h-1 flex-1 rounded-full bg-player-line ${
+              currentSegment ? "cursor-pointer" : ""
+            }`}
             onClick={(e) => {
-              if (!duration) return;
+              if (!currentSegment || segLength <= 0) return;
               const rect = e.currentTarget.getBoundingClientRect();
-              const ratio = (e.clientX - rect.left) / rect.width;
-              player.seekTo(Math.max(0, Math.min(duration, ratio * duration)));
+              const ratio = Math.max(
+                0,
+                Math.min(1, (e.clientX - rect.left) / rect.width),
+              );
+              player.seekTo(currentSegment.start_time + ratio * segLength);
             }}
           >
             <div
               className="absolute bottom-0 left-0 top-0 rounded-full bg-accent"
               style={{
-                width: duration
-                  ? `${Math.min(100, (player.position / duration) * 100)}%`
-                  : "0%",
+                width:
+                  segLength > 0
+                    ? `${Math.min(100, (segElapsed / segLength) * 100)}%`
+                    : "0%",
               }}
             />
           </div>
-          <span className="w-10 tabular-nums">{formatDuration(duration)}</span>
+          <span className="w-10 tabular-nums">{formatClock(segLength)}</span>
         </div>
       </div>
     </div>

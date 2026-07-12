@@ -20,6 +20,7 @@ export const SegmentCard = memo(function SegmentCard({
   showJapanese,
   expanded,
   onTap,
+  onClose,
   onChanged,
 }: {
   seg: Segment;
@@ -29,6 +30,7 @@ export const SegmentCard = memo(function SegmentCard({
   showJapanese: boolean;
   expanded: boolean;
   onTap: (seg: Segment) => void;
+  onClose: () => void;
   onChanged: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -122,6 +124,7 @@ export const SegmentCard = memo(function SegmentCard({
             <ExpandedPanel
               seg={seg}
               onEdit={() => setEditing(true)}
+              onClose={onClose}
               onChanged={onChanged}
             />
           )}
@@ -148,14 +151,17 @@ function riskReasons(seg: Segment): string[] {
   }
 }
 
-/** タップ展開部（メモ・編集/補正候補/再翻訳ボタン、モック1d上段） */
+/** タップ展開部（メモ・編集/補正候補/再翻訳ボタン、モック1d上段）。
+ * 再タップでは閉じない（テキスト選択コピーのため）。閉じるのはこのパネルのボタンから */
 function ExpandedPanel({
   seg,
   onEdit,
+  onClose,
   onChanged,
 }: {
   seg: Segment;
   onEdit: () => void;
+  onClose: () => void;
   onChanged: () => void;
 }) {
   const [note, setNote] = useState(seg.note ?? "");
@@ -239,6 +245,15 @@ function ExpandedPanel({
           ↻ 再翻訳
         </button>
       </div>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        className="w-full rounded-[10px] py-1.5 text-xs font-bold text-faint active:bg-surface"
+      >
+        ⌃ 閉じる
+      </button>
     </div>
   );
 }

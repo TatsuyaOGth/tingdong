@@ -114,10 +114,36 @@ export default function RecordingPage() {
   const onTapSegment = useCallback(
     (s: (typeof visibleSegments)[number]) => {
       playSegment(s);
-      setExpandedId((prev) => (prev === s.id ? null : s.id));
+      // 再タップでは閉じない（テキスト選択コピー等のため）。閉じるのはボタンから
+      setExpandedId(s.id);
     },
     [playSegment],
   );
+  const collapseSegment = useCallback(() => setExpandedId(null), []);
+
+  // キーボードショートカット: Space=再生/停止, A=区間の頭から, B=1秒戻る
+  const { toggle, restartCurrent, rewind } = player;
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      // 入力フォームにフォーカスがある間はショートカットを無効化
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === " ") {
+        e.preventDefault(); // ページスクロールを抑止
+        toggle();
+      } else if (e.key === "a" || e.key === "A") {
+        restartCurrent();
+      } else if (e.key === "b" || e.key === "B") {
+        rewind(1);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggle, restartCurrent, rewind]);
+
+  const currentSegment =
+    visibleSegments.find((s) => s.id === player.currentId) ?? null;
 
   async function handleTranslate(scope: "all" | "untranslated") {
     setTranslateOpen(false);
@@ -351,6 +377,7 @@ export default function RecordingPage() {
               showJapanese={showJapanese}
               expanded={expandedId === seg.id}
               onTap={onTapSegment}
+              onClose={collapseSegment}
               onChanged={onChanged}
             />
           ))}
@@ -370,7 +397,7 @@ export default function RecordingPage() {
       {run?.status === "done" && (
         <PlayerBar
           player={player}
-          duration={detail.duration_sec}
+          currentSegment={currentSegment}
           showPinyin={showPinyin}
           setShowPinyin={setShowPinyin}
           showJapanese={showJapanese}

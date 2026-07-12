@@ -19,7 +19,8 @@ export function useSegmentPlayer(segments: Segment[]) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [repeat, setRepeat] = useState(false);
+  // リピートはデフォルトON（区間の繰り返し学習が主用途。端末には記憶しない）
+  const [repeat, setRepeat] = useState(true);
   const [rate, setRate] = usePersistentState<number>("tingdong.rate", 1.0);
   const [position, setPosition] = useState(0);
 
@@ -78,6 +79,27 @@ export function useSegmentPlayer(segments: Segment[]) {
     },
     [playSegment],
   );
+
+  /** 現在区間（未選択なら表示リスト先頭）を頭から再生（Aキー） */
+  const restartCurrent = useCallback(() => {
+    const segs = segmentsRef.current;
+    const seg =
+      segs.find((s) => s.id === currentIdRef.current) ?? segs[0];
+    if (seg) playSegment(seg);
+  }, [playSegment]);
+
+  /** 指定秒だけ巻き戻す（Bキー）。現在区間の頭でクランプし、区間は跨がない */
+  const rewind = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const seg = segmentsRef.current.find(
+      (s) => s.id === currentIdRef.current,
+    );
+    const floor = seg ? seg.start_time : 0;
+    const time = Math.max(floor, audio.currentTime - seconds);
+    audio.currentTime = time;
+    setPosition(time);
+  }, []);
 
   const onTimeUpdate = useCallback(() => {
     const audio = audioRef.current;
@@ -140,6 +162,8 @@ export function useSegmentPlayer(segments: Segment[]) {
     next: () => step(1),
     prev: () => step(-1),
     seekTo,
+    restartCurrent,
+    rewind,
   };
 }
 
