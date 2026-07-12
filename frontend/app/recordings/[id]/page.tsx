@@ -70,10 +70,32 @@ export default function RecordingPage() {
     if (prevBusyRef.current && !busyTranslate) {
       void mutateSegments();
       void mutateDetail();
-      toast("翻訳が完了しました");
+      if (!liveRun?.last_error) toast("翻訳が完了しました");
     }
     prevBusyRef.current = busyTranslate;
-  }, [busyTranslate, mutateSegments, mutateDetail]);
+  }, [busyTranslate, liveRun, mutateSegments, mutateDetail]);
+
+  // 翻訳など非同期ジョブの失敗をトーストで通知する。
+  // busy の true を観測できないほど早く失敗しても（Ollama未起動＝即エラー）、
+  // seq の増加で確実に1回だけ通知される。ページ表示前の古いエラーは通知しない
+  const seenError = useRef<{ initialized: boolean; seq: number } | null>(null);
+  useEffect(() => {
+    if (!liveRun) return;
+    const err = liveRun.last_error;
+    if (seenError.current === null) {
+      seenError.current = { initialized: true, seq: err?.seq ?? 0 };
+      return;
+    }
+    if (err && err.seq > seenError.current.seq) {
+      seenError.current.seq = err.seq;
+      if (err.kind === "translate") {
+        toast(
+          "翻訳に失敗しました。Ollamaの起動とモデルを確認してください。",
+          "error",
+        );
+      }
+    }
+  }, [liveRun]);
 
   // memo化した SegmentCard に渡すため useCallback で同一性を保つ
   const onChanged = useCallback(() => {
@@ -84,6 +106,7 @@ export default function RecordingPage() {
     setTimeout(() => {
       void mutateSegments();
       void mutateDetail();
+      void mutateRun(); // 即失敗した場合の last_error もここで拾う
     }, 1500);
   }, [mutateSegments, mutateDetail, mutateRun]);
 

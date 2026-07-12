@@ -31,12 +31,17 @@ def create_entry(
         "pinyin": entry.pinyin.strip(),
         "context": entry.context,
     }
-    conn.execute(
-        "INSERT INTO pinyin_dictionary (id, hanzi, pinyin, context)"
-        " VALUES (:id, :hanzi, :pinyin, :context)",
-        row,
-    )
-    conn.commit()
+    try:
+        conn.execute(
+            "INSERT INTO pinyin_dictionary (id, hanzi, pinyin, context)"
+            " VALUES (:id, :hanzi, :pinyin, :context)",
+            row,
+        )
+        conn.commit()
+    except sqlite3.IntegrityError as e:
+        raise HTTPException(
+            409, f"「{row['hanzi']}」は既に辞書に登録されています。既存の項目を編集してください。"
+        ) from e
     return row
 
 
@@ -51,11 +56,16 @@ def update_entry(
     ).fetchone()
     if existing is None:
         raise HTTPException(404, "entry not found")
-    conn.execute(
-        "UPDATE pinyin_dictionary SET hanzi = ?, pinyin = ?, context = ? WHERE id = ?",
-        (entry.hanzi.strip(), entry.pinyin.strip(), entry.context, entry_id),
-    )
-    conn.commit()
+    try:
+        conn.execute(
+            "UPDATE pinyin_dictionary SET hanzi = ?, pinyin = ?, context = ? WHERE id = ?",
+            (entry.hanzi.strip(), entry.pinyin.strip(), entry.context, entry_id),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError as e:
+        raise HTTPException(
+            409, f"「{entry.hanzi.strip()}」は既に辞書に登録されています。"
+        ) from e
     return {
         "id": entry_id,
         "hanzi": entry.hanzi.strip(),

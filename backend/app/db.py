@@ -95,6 +95,18 @@ def init_db() -> None:
     conn = connect()
     try:
         conn.executescript(SCHEMA)
+        # 同じ語の重複登録を防ぐ（どちらが照合に使われるか不明瞭になるため）。
+        # 既存DBに重複が残っている場合だけ作成に失敗するので、警告に留める
+        try:
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_dictionary_hanzi"
+                " ON pinyin_dictionary(hanzi)"
+            )
+        except sqlite3.IntegrityError:
+            print(
+                "[db] pinyin_dictionary に重複した hanzi が存在するため"
+                " UNIQUEインデックスを作成できませんでした。重複を整理してください。"
+            )
         # デフォルト文字起こし設定を1行だけシード（仕様3.6）
         row = conn.execute(
             "SELECT id FROM app_settings WHERE id = 'default'"

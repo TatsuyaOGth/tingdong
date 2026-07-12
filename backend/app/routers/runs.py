@@ -24,7 +24,12 @@ def _get_run(conn: sqlite3.Connection, run_id: str) -> sqlite3.Row:
 @router.get("/{run_id}")
 def get_run(run_id: str, conn: sqlite3.Connection = Depends(get_db)):
     run = _get_run(conn, run_id)
-    return {**dict(run), "busy": job_queue.run_busy(run_id)}
+    return {
+        **dict(run),
+        "busy": job_queue.run_busy(run_id),
+        # 翻訳など非同期ジョブの最終エラー（UIでトースト表示する）
+        "last_error": job_queue.get_error(run_id),
+    }
 
 
 @router.post("/{run_id}/cancel")

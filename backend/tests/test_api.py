@@ -206,6 +206,96 @@ def test_dictionary_crud_and_pinyin_regeneration(client, sample_wav):
     )
 
 
+def test_cancel_running_run_discards_partial_results(client, sample_wav, monkeypatch):
+    """実行中キャンセル: 子プロセスをterminateし、部分結果は破棄される（仕様5.2）。"""
+    from app import config
+
+    monkeypatch.setattr(config, "FAKE_DELAY", 8.0)
+    rec = _upload(client, sample_wav)
+    run_id = rec["run_id"]
+
+    wait_until(
+        lambda: client.get(f"/runs/{run_id}").json()["status"] == "running"
+    )
+    res = client.post(f"/runs/{run_id}/cancel")
+    assert res.status_code == 200
+
+    wait_until(
+        lambda: client.get(f"/runs/{run_id}").json()["status"] == "canceled"
+    )
+    assert client.get(f"/runs/{run_id}/segments").json() == []
+    client.delete(f"/recordings/{rec['id']}")
+
+
+def test_cancel_queued_run_never_executes(client, sample_wav, monkeypatch):
+    """キュー内キャンセル: 実行前に確定し、ワーカーはスキップする。"""
+    from app import config
+
+    monkeypatch.setattr(config, "FAKE_DELAY", 4.0)
+    rec1 = _upload(client, sample_wav)  # ワーカーを占有する
+    rec2 = _upload(client, sample_wav)
+    run2 = rec2["run_id"]
+
+    assert client.get(f"/runs/{run2}").json()["status"] == "queued"
+    res = client.post(f"/runs/{run2}/cancel")
+    assert res.json()["status"] == "canceled"
+
+    # 先行ジョブが終わっても、キャンセル済みrunは実行されない
+    wait_for_status(client, rec1["run_id"], "done")
+    assert client.get(f"/runs/{run2}").json()["status"] == "canceled"
+    assert client.get(f"/runs/{run2}/segments").json() == []
+    client.delete(f"/recordings/{rec1['id']}")
+    client.delete(f"/recordings/{rec2['id']}")
+
+
+def test_translate_failure_is_surfaced_via_last_error(client, sample_wav, monkeypatch):
+    """翻訳ジョブの失敗が GET /runs/{id} の last_error でUIに届く。"""
+    import app.jobs.handlers as handlers
+
+    def broken_translator():
+        raise RuntimeError("ollama down")
+
+    rec = _upload(client, sample_wav)
+    run_id = rec["run_id"]
+    wait_for_status(client, run_id, "done")
+
+    monkeypatch.setattr(handlers, "get_translator", broken_translator)
+    res = client.post(f"/runs/{run_id}/translate", json={"scope": "all"})
+    assert res.status_code == 202
+
+    err = wait_until(
+        lambda: client.get(f"/runs/{run_id}").json().get("last_error")
+    )
+    assert err["kind"] == "translate"
+    assert "RuntimeError" in err["message"]
+    assert err["seq"] >= 1
+    client.delete(f"/recordings/{rec['id']}")
+
+
+def test_dictionary_rejects_duplicate_hanzi(client):
+    """同じ語の重複登録は 409（UNIQUEインデックス）。"""
+    e1 = client.post("/pinyin-dictionary", json={"hanzi": "行", "pinyin": "háng"})
+    assert e1.status_code == 201
+    e2 = client.post("/pinyin-dictionary", json={"hanzi": "得", "pinyin": "děi"})
+    assert e2.status_code == 201
+    try:
+        dup = client.post(
+            "/pinyin-dictionary", json={"hanzi": "行", "pinyin": "xíng"}
+        )
+        assert dup.status_code == 409
+        assert "既に" in dup.json()["detail"]
+
+        # 既存の語への改名（PUT）も 409
+        res = client.put(
+            f"/pinyin-dictionary/{e2.json()['id']}",
+            json={"hanzi": "行", "pinyin": "de"},
+        )
+        assert res.status_code == 409
+    finally:
+        client.delete(f"/pinyin-dictionary/{e1.json()['id']}")
+        client.delete(f"/pinyin-dictionary/{e2.json()['id']}")
+
+
 def test_settings_get_and_update(client):
     settings = client.get("/settings").json()
     assert settings["id"] == "default"

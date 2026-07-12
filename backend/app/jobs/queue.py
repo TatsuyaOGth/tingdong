@@ -34,6 +34,10 @@ class JobQueue:
         # run_id -> {kind: 個数}（queued + running。UIの進捗ポーリング用）
         self._pending: dict[str, dict[str, int]] = {}
         self._transcribe_count = 0
+        # run_id -> 最後に失敗したジョブの情報。翻訳失敗などをUIへ届ける。
+        # seq はフロント側の「既に通知済みか」判定用の単調増加カウンタ
+        self._errors: dict[str, dict] = {}
+        self._error_seq = 0
 
     # -- 公開API ---------------------------------------------------------
 
@@ -65,6 +69,20 @@ class JobQueue:
     def transcribe_busy(self) -> bool:
         with self._lock:
             return self._transcribe_count > 0
+
+    def get_error(self, run_id: str) -> dict | None:
+        with self._lock:
+            err = self._errors.get(run_id)
+            return dict(err) if err else None
+
+    def _record_error(self, run_id: str, kind: str, message: str) -> None:
+        with self._lock:
+            self._error_seq += 1
+            self._errors[run_id] = {
+                "message": message[:300],
+                "kind": kind,
+                "seq": self._error_seq,
+            }
 
     def cancel_run(self, run_id: str) -> None:
         """キュー内なら実行前スキップ、実行中なら子プロセスを止める。"""
@@ -110,9 +128,13 @@ class JobQueue:
             job = self._q.get()
             try:
                 dispatch[job.kind](self, job)
-            except Exception:
-                job.error = traceback.format_exc()
-                print(f"[jobqueue] {job.kind} failed:\n{job.error}")
+                if job.error and job.run_id:
+                    self._record_error(job.run_id, job.kind, job.error)
+            except Exception as exc:
+                job.error = f"{type(exc).__name__}: {exc}"
+                if job.run_id:
+                    self._record_error(job.run_id, job.kind, job.error)
+                print(f"[jobqueue] {job.kind} failed:\n{traceback.format_exc()}")
             finally:
                 with self._lock:
                     if job.run_id and job.run_id in self._pending:

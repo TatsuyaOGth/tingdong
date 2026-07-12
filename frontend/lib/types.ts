@@ -19,6 +19,8 @@ export interface Run {
   status: RunStatus;
   created_at: string;
   busy?: { transcribe: boolean; translate: boolean; correct: boolean };
+  /** 非同期ジョブ（翻訳など）の最終エラー。seq で通知済み判定を行う */
+  last_error?: { message: string; kind: string; seq: number } | null;
 }
 
 export interface RecordingDetail {
