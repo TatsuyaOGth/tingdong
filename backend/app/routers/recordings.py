@@ -92,10 +92,14 @@ def list_recordings(conn: sqlite3.Connection = Depends(get_db)):
 
 
 @router.post("", status_code=201)
-async def upload_recording(
+def upload_recording(
     file: UploadFile, conn: sqlite3.Connection = Depends(get_db)
 ):
-    """アップロード → FFmpeg正規化 → デフォルト設定で文字起こしを自動開始（仕様5.1, 14.2）。"""
+    """アップロード → FFmpeg正規化 → デフォルト設定で文字起こしを自動開始（仕様5.1, 14.2）。
+
+    ファイル保存・FFmpeg・ffprobe はブロッキング処理のため、sync def にして
+    FastAPI のスレッドプールで実行する（イベントループを塞がない）。
+    """
     filename = file.filename or "recording"
     ext = Path(filename).suffix.lower()
     if ext not in config.ALLOWED_AUDIO_EXTS:

@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { api } from "@/lib/api";
 import { formatClock } from "@/lib/format";
 import { currentText, type Segment } from "@/lib/types";
 import { toast, toastError } from "./Toast";
 
 /** 区間カード（モック1c/1d・仕様14.3/14.4）。
- * 通常 → タップで展開（メモ・編集・補正候補）→ ✎ で編集モード。 */
-export function SegmentCard({
+ * 通常 → タップで展開（メモ・編集・補正候補）→ ✎ で編集モード。
+ *
+ * 再生中は timeupdate のたびに親ページが再レンダリングされるため memo 化する
+ * （長い録音では区間カードが100枚以上並ぶ。onTap / onChanged は親側で
+ * useCallback により同一性を保つこと）。 */
+export const SegmentCard = memo(function SegmentCard({
   seg,
   isCurrent,
   playing,
@@ -125,7 +129,7 @@ export function SegmentCard({
       )}
     </div>
   );
-}
+});
 
 /** タップ展開部（メモ・編集/補正候補/再翻訳ボタン、モック1d上段） */
 function ExpandedPanel({
@@ -261,7 +265,7 @@ function SegmentEditor({
     }
   }
 
-  async function accept(candidateId: string, candidateText: string) {
+  async function accept(candidateId: string) {
     try {
       const updated = await api.acceptCorrection(seg.id, candidateId);
       // 採用後もそのまま編集を続けられる（仕様14.4）
@@ -273,7 +277,6 @@ function SegmentEditor({
     } catch (err) {
       toastError(err);
     }
-    void candidateText;
   }
 
   async function reject(candidateId: string) {
@@ -352,7 +355,7 @@ function SegmentEditor({
           )}
           <div className="flex gap-2">
             <button
-              onClick={() => void accept(c.id, c.candidate_text)}
+              onClick={() => void accept(c.id)}
               className="rounded-[9px] bg-accent px-4 py-[7px] text-xs font-bold text-white"
             >
               採用

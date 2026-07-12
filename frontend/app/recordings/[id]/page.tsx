@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayerBar } from "@/components/PlayerBar";
 import { SegmentCard } from "@/components/SegmentCard";
 import { toast, toastError } from "@/components/Toast";
@@ -75,7 +75,8 @@ export default function RecordingPage() {
     prevBusyRef.current = busyTranslate;
   }, [busyTranslate, mutateSegments, mutateDetail]);
 
-  function onChanged() {
+  // memo化した SegmentCard に渡すため useCallback で同一性を保つ
+  const onChanged = useCallback(() => {
     void mutateSegments();
     void mutateDetail();
     void mutateRun();
@@ -84,7 +85,16 @@ export default function RecordingPage() {
       void mutateSegments();
       void mutateDetail();
     }, 1500);
-  }
+  }, [mutateSegments, mutateDetail, mutateRun]);
+
+  const { playSegment } = player;
+  const onTapSegment = useCallback(
+    (s: (typeof visibleSegments)[number]) => {
+      playSegment(s);
+      setExpandedId((prev) => (prev === s.id ? null : s.id));
+    },
+    [playSegment],
+  );
 
   async function handleTranslate(scope: "all" | "untranslated") {
     setTranslateOpen(false);
@@ -313,14 +323,11 @@ export default function RecordingPage() {
               key={seg.id}
               seg={seg}
               isCurrent={player.currentId === seg.id}
-              playing={player.playing}
+              playing={player.playing && player.currentId === seg.id}
               showPinyin={showPinyin}
               showJapanese={showJapanese}
               expanded={expandedId === seg.id}
-              onTap={(s) => {
-                player.playSegment(s);
-                setExpandedId(expandedId === s.id ? null : s.id);
-              }}
+              onTap={onTapSegment}
               onChanged={onChanged}
             />
           ))}
