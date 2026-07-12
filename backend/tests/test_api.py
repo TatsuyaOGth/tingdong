@@ -1,0 +1,233 @@
+"""API一巡テスト（フェイクプロバイダ使用）。
+
+アップロード → 文字起こし(自動) → 区間 → 編集 → 翻訳 → 補正 → 削除 の
+コアフローと、辞書・設定のCRUDを検証する。
+"""
+
+from .conftest import wait_for_status, wait_until
+
+
+def _upload(client, sample_wav):
+    with sample_wav.open("rb") as f:
+        res = client.post(
+            "/recordings", files={"file": ("会話サンプル.wav", f, "audio/wav")}
+        )
+    assert res.status_code == 201, res.text
+    return res.json()
+
+
+def test_upload_rejects_unknown_extension(client):
+    res = client.post(
+        "/recordings", files={"file": ("note.txt", b"hello", "text/plain")}
+    )
+    assert res.status_code == 400
+
+
+def test_core_pipeline_and_learning_flow(client, sample_wav):
+    rec = _upload(client, sample_wav)
+    assert rec["title"] == "会話サンプル"
+    assert rec["duration_sec"] > 0.5
+
+    # アップロード直後にデフォルト設定で文字起こしが自動開始される（仕様14.2）
+    run = wait_for_status(client, rec["run_id"], "done")
+    assert run["whisper_model"]  # デフォルト設定が使われている
+    assert run["language_hint"] == "zh"
+
+    segments = client.get(f"/runs/{run['id']}/segments").json()
+    assert len(segments) == 6  # フェイクの「登山の相談」
+    first = segments[0]
+    assert first["raw_chinese"] == "你周末有什么打算？"
+    assert first["pinyin"].startswith("nǐ")
+    assert first["japanese"] is None  # 翻訳は独立した後処理（仕様5.4）
+
+    # 低信頼判定: フェイクの4件目は avg_logprob 閾値超え（仕様第7章）
+    assert segments[3]["risk_score"] == 1
+    assert segments[0]["risk_score"] == 0
+
+    # 一覧に run 状態が出る
+    listed = client.get("/recordings").json()
+    assert listed[0]["id"] == rec["id"]
+    assert listed[0]["run_status"] == "done"
+
+    # 要復習チェックとメモ（仕様6章）
+    res = client.patch(
+        f"/segments/{first['id']}",
+        json={"learning_status": "review", "note": "聞き取れなかった"},
+    )
+    assert res.status_code == 200
+    assert res.json()["learning_status"] == "review"
+    assert client.get("/recordings").json()[0]["review_count"] == 1
+
+    # 原文の手動修正 → ピンイン自動再生成（仕様5.3-5）
+    res = client.patch(
+        f"/segments/{first['id']}", json={"corrected_chinese": "你好"}
+    )
+    body = res.json()
+    assert body["corrected_chinese"] == "你好"
+    assert body["raw_chinese"] == "你周末有什么打算？"  # raw は上書き禁止
+    assert body["pinyin"] == "nǐ hǎo"
+
+    # raw と同じ内容に戻すと補正なし扱い（クライアント実装と対応）
+    res = client.patch(
+        f"/segments/{first['id']}", json={"corrected_chinese": None}
+    )
+    assert res.json()["corrected_chinese"] is None
+
+    # 翻訳: 手動編集済みは一括翻訳で上書きしない（仕様5.4）
+    manual = segments[1]
+    client.patch(f"/segments/{manual['id']}", json={"japanese": "手動の訳"})
+    res = client.post(f"/runs/{run['id']}/translate", json={"scope": "all"})
+    assert res.status_code == 202
+
+    def translated():
+        segs = client.get(f"/runs/{run['id']}/segments").json()
+        others = [s for s in segs if s["id"] != manual["id"]]
+        return all(s["japanese"] for s in others) and segs
+
+    segs = wait_until(translated)
+    by_id = {s["id"]: s for s in segs}
+    assert by_id[manual["id"]]["japanese"] == "手動の訳"
+    assert by_id[manual["id"]]["japanese_manual"] == 1
+    assert by_id[segments[2]["id"]]["japanese"] == "いいね、何時に出発？"
+
+    # scope=selected は手動編集済みも明示的に上書き（編集モードの再翻訳）
+    client.post(
+        f"/runs/{run['id']}/translate",
+        json={"scope": "selected", "segment_ids": [manual["id"]]},
+    )
+    seg = wait_until(
+        lambda: next(
+            (
+                s
+                for s in client.get(f"/runs/{run['id']}/segments").json()
+                if s["id"] == manual["id"] and s["japanese"] != "手動の訳"
+            ),
+            None,
+        )
+    )
+    assert seg["japanese_manual"] == 0
+
+    # 補正候補の生成 → 採用（仕様5.6）
+    target = segments[3]  # 早上七点吧，山上人少一点。
+    res = client.post(f"/segments/{target['id']}/correction")
+    assert res.status_code == 201, res.text
+    cand = res.json()
+    assert "会少一点" in cand["candidate_text"]
+    res = client.post(
+        f"/segments/{target['id']}/correction/accept",
+        json={"candidate_id": cand["id"]},
+    )
+    updated = res.json()
+    assert updated["corrected_chinese"] == cand["candidate_text"]
+    assert updated["raw_chinese"] == target["raw_chinese"]
+
+    # 削除ダイアログ用の集計（仕様14.5）
+    detail = client.get(f"/recordings/{rec['id']}").json()
+    assert detail["segments_total"] == 6
+    assert detail["review_count"] == 1
+    assert detail["note_count"] == 1
+    assert detail["correction_count"] == 1
+
+    # 音声配信（Range対応）
+    res = client.get(f"/recordings/{rec['id']}/audio")
+    assert res.status_code == 200
+    res = client.get(
+        f"/recordings/{rec['id']}/audio", headers={"Range": "bytes=0-99"}
+    )
+    assert res.status_code == 206
+    assert len(res.content) == 100
+
+
+def test_rerun_replaces_run_and_cascades(client, sample_wav):
+    rec = _upload(client, sample_wav)
+    run1 = wait_for_status(client, rec["run_id"], "done")
+    seg1 = client.get(f"/runs/{run1['id']}/segments").json()[0]
+    client.patch(f"/segments/{seg1['id']}", json={"note": "消えるメモ"})
+
+    # 再実行 → 既存runはカスケード削除され、新runが作られる（仕様5.2）
+    res = client.post(
+        f"/recordings/{rec['id']}/transcribe",
+        json={"whisper_model": "mlx-community/whisper-large-v3-turbo"},
+    )
+    assert res.status_code == 202
+    run2 = res.json()
+    assert run2["id"] != run1["id"]
+    assert run2["whisper_model"] == "mlx-community/whisper-large-v3-turbo"
+    assert client.get(f"/runs/{run1['id']}").status_code == 404
+
+    wait_for_status(client, run2["id"], "done")
+    segs = client.get(f"/runs/{run2['id']}/segments").json()
+    assert len(segs) == 6
+    assert all(s["note"] is None for s in segs)  # メモは消える（確認ダイアログで明示）
+
+
+def test_delete_recording_cascades(client, sample_wav):
+    rec = _upload(client, sample_wav)
+    run = wait_for_status(client, rec["run_id"], "done")
+
+    res = client.delete(f"/recordings/{rec['id']}")
+    assert res.status_code == 200
+    assert client.get(f"/recordings/{rec['id']}").status_code == 404
+    assert client.get(f"/runs/{run['id']}").status_code == 404
+    assert client.get(f"/recordings/{rec['id']}/audio").status_code == 404
+
+
+def test_dictionary_crud_and_pinyin_regeneration(client, sample_wav):
+    # 辞書登録（仕様3.5・14.6）
+    res = client.post(
+        "/pinyin-dictionary",
+        json={"hanzi": "打算", "pinyin": "DĂSUÀN", "context": "テスト用"},
+    )
+    assert res.status_code == 201
+    entry = res.json()
+
+    try:
+        rec = _upload(client, sample_wav)
+        run = wait_for_status(client, rec["run_id"], "done")
+        seg = client.get(f"/runs/{run['id']}/segments").json()[0]
+        # 文字起こし時のピンイン生成で辞書が適用される（仕様5.3）
+        assert "DĂSUÀN" in seg["pinyin"]
+
+        # 辞書更新 → ピンイン再生成で反映
+        client.put(
+            f"/pinyin-dictionary/{entry['id']}",
+            json={"hanzi": "打算", "pinyin": "dǎsuàn(dict)", "context": None},
+        )
+        res = client.post(f"/runs/{run['id']}/pinyin")
+        assert res.json()["regenerated"] == 6
+        seg = client.get(f"/runs/{run['id']}/segments").json()[0]
+        assert "dǎsuàn(dict)" in seg["pinyin"]
+    finally:
+        # 他テストの文字起こしに影響しないよう掃除
+        client.delete(f"/pinyin-dictionary/{entry['id']}")
+
+    assert all(
+        e["id"] != entry["id"] for e in client.get("/pinyin-dictionary").json()
+    )
+
+
+def test_settings_get_and_update(client):
+    settings = client.get("/settings").json()
+    assert settings["id"] == "default"
+    original = dict(settings)
+
+    res = client.put(
+        "/settings",
+        json={
+            "whisper_model": "mlx-community/whisper-small",
+            "language_hint": "zh",
+            "params_json": '{"temperature": 0.2}',
+        },
+    )
+    assert res.status_code == 200
+    assert res.json()["whisper_model"] == "mlx-community/whisper-small"
+
+    # 戻す
+    client.put(
+        "/settings",
+        json={
+            "whisper_model": original["whisper_model"],
+            "language_hint": original["language_hint"],
+            "params_json": original["params_json"],
+        },
+    )

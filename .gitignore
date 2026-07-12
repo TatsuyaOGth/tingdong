@@ -14,8 +14,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# (Pythonテンプレの lib/ は frontend/lib を巻き込むため backend 配下に限定)
+backend/lib/
+backend/lib64/
 parts/
 sdist/
 var/
@@ -216,3 +217,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- tingdong 追加分 ---
+# Node / Next.js (frontend)
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# アプリデータ（SQLite・音声・生成物）
+data/

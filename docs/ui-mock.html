@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #ECE5DA; font-family: 'Noto Sans JP', sans-serif; color: #2B2622; }
+  a { color: #B5543A; text-decoration: none; }
+  a:hover { color: #93402A; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<section style="padding: 48px 56px 96px 56px; display: flex; flex-direction: column; gap: 40px;">
+
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <div style="font-size: 13px; letter-spacing: 2px; color: #8A7F73; font-weight: 500;">中国語会話学習アプリ — UI詳細仕様（第14章）モックアップ</div>
+    <div style="font-size: 28px; font-weight: 700;">録音ライブラリ / 学習・再生 / 編集 / 設定 / 確認ダイアログ</div>
+    <div style="font-size: 14px; color: #8A7F73;">スマホ幅（390px）を基準に、学習・再生画面のみMac幅の例（<a href="#1h">1h</a>）を併記</div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+
+    <!-- ============ 1a 録音ライブラリ（ホーム） ============ -->
+    <div id="1a" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1a</span>
+        <span style="font-size: 14px; font-weight: 700;">14.1 録音ライブラリ（ホーム）</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column;">
+        <div style="padding: 22px 20px 14px 20px; display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="font-size: 21px; font-weight: 700;">録音ライブラリ</div>
+            <div style="font-size: 12px; color: #8A7F73;">作成日時の新しい順</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #6B6258;">⚙</div>
+        </div>
+        <div style="flex: 1; overflow: hidden; padding: 4px 16px 0 16px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">週末の登山の相談</div>
+              <span style="background: #E4EFE6; color: #3E6B4E; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;">完了</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8A7F73;">
+              <span>2026/07/10 14:32</span><span>·</span><span>12:48</span>
+              <span style="margin-left: auto; background: #F6E7E0; color: #B5543A; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;">要復習 3件</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">同僚とランチ</div>
+              <span style="background: #F7ECD9; color: #9A6B1F; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;">文字起こし中</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8A7F73;">
+              <span>2026/07/09 12:05</span><span>·</span><span>8:15</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">タクシーでの会話</div>
+              <span style="background: #EDE7DD; color: #7A7164; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;">文字起こし待ち</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8A7F73;">
+              <span>2026/07/07 18:44</span><span>·</span><span>5:02</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">市場での買い物</div>
+              <span style="background: #F5E0DA; color: #A8432F; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;">失敗</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8A7F73;">
+              <span>2026/07/05 10:18</span><span>·</span><span>15:30</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">火鍋屋での注文</div>
+              <span style="background: #EDE7DD; color: #7A7164; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;">キャンセル済み</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8A7F73;">
+              <span>2026/07/02 19:21</span><span>·</span><span>9:47</span>
+              <span style="margin-left: auto; background: #F6E7E0; color: #B5543A; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;">要復習 1件</span>
+            </div>
+          </div>
+        </div>
+        <div style="position: absolute; right: 20px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: #B5543A; color: #FFF; font-size: 28px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(181,84,58,0.35);">＋</div>
+      </div>
+      <div style="font-size: 12px; color: #8A7F73; max-width: 390px; line-height: 1.6;">カードタップ→学習・再生画面へ。削除は詳細画面からのみ。⚙から設定へ（<a href="#1f">1f</a>）</div>
+    </div>
+
+    <!-- ============ 1b 取り込みフロー ============ -->
+    <div id="1b" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1b</span>
+        <span style="font-size: 14px; font-weight: 700;">14.2 取り込み（アップロード中）</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column;">
+        <div style="padding: 22px 20px 14px 20px; display: flex; align-items: center; justify-content: space-between; filter: blur(0px);">
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="font-size: 21px; font-weight: 700;">録音ライブラリ</div>
+            <div style="font-size: 12px; color: #8A7F73;">作成日時の新しい順</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #6B6258;">⚙</div>
+        </div>
+        <div style="flex: 1; padding: 4px 16px 0 16px; display: flex; flex-direction: column; gap: 10px; opacity: 0.45;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">週末の登山の相談</div>
+              <span style="background: #E4EFE6; color: #3E6B4E; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;">完了</span>
+            </div>
+            <div style="display: flex; gap: 10px; font-size: 12px; color: #8A7F73;"><span>2026/07/10 14:32</span><span>·</span><span>12:48</span></div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-size: 15px; font-weight: 700;">同僚とランチ</div>
+              <span style="background: #F7ECD9; color: #9A6B1F; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;">文字起こし中</span>
+            </div>
+            <div style="display: flex; gap: 10px; font-size: 12px; color: #8A7F73;"><span>2026/07/09 12:05</span><span>·</span><span>8:15</span></div>
+          </div>
+        </div>
+        <div style="position: absolute; inset: 0; background: rgba(43,38,34,0.28); display: flex; align-items: center; justify-content: center;">
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; box-shadow: 0 20px 50px rgba(40,30,20,0.25); width: 260px;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; border: 4px solid #F0E4D8; border-top-color: #B5543A; animation: spin 1s linear infinite;"></div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+              <div style="font-size: 15px; font-weight: 700;">アップロード中</div>
+              <div style="font-size: 12px; color: #8A7F73;">2026-07-11_散歩の会話.m4a</div>
+            </div>
+            <div style="font-size: 11px; color: #A69B8D; text-align: center; line-height: 1.6;">完了後、自動でライブラリに戻り<br>デフォルト設定で文字起こしを開始します</div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #8A7F73; max-width: 390px; line-height: 1.6;">専用画面なし・その場でスピナーのみ。プログレスバーは持たず、以後はテキストステータス（文字起こし待ち→文字起こし中→完了）で表示</div>
+    </div>
+
+    <!-- ============ 1c 学習・再生画面 ============ -->
+    <div id="1c" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1c</span>
+        <span style="font-size: 14px; font-weight: 700;">14.3 学習・再生（通常表示）</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column;">
+        <div style="padding: 18px 16px 12px 16px; display: flex; flex-direction: column; gap: 12px; background: #FAF6F0; border-bottom: 1px solid #EBE2D4;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 34px; height: 34px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">←</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">週末の登山の相談</div>
+              <div style="font-size: 11px; color: #8A7F73;">12:48 · 24区間 · 完了</div>
+            </div>
+            <div style="height: 34px; padding: 0 14px; border-radius: 10px; background: #B5543A; color: #FFF; font-size: 13px; font-weight: 700; display: flex; align-items: center;">翻訳</div>
+            <div style="width: 34px; height: 34px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">⋯</div>
+          </div>
+          <div style="display: flex; background: #EFE7DA; border-radius: 12px; padding: 3px; gap: 3px;">
+            <div style="flex: 1; text-align: center; padding: 7px 0; border-radius: 9px; background: #FFFFFF; font-size: 13px; font-weight: 700; box-shadow: 0 1px 3px rgba(60,45,30,0.10);">全区間</div>
+            <div style="flex: 1; text-align: center; padding: 7px 0; border-radius: 9px; font-size: 13px; font-weight: 500; color: #8A7F73;">要復習のみ</div>
+          </div>
+        </div>
+        <div style="flex: 1; overflow: hidden; padding: 12px 14px 0 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:00 – 0:04</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73; font-weight: 500;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">你周末有什么打算？</div>
+            <div style="font-size: 13px; color: #A0714F; letter-spacing: 0.3px;">nǐ zhōumò yǒu shénme dǎsuàn?</div>
+            <div style="font-size: 13px; color: #6B6258;">週末は何か予定ある？</div>
+          </div>
+          <div style="background: #FFF9F3; border: 1.5px solid #D98B6F; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(181,84,58,0.12);">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:04 – 0:09</span>
+              <span style="color: #B5543A; font-weight: 700;">▶ 再生中</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73; font-weight: 500;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">我想去爬山，你要不要一起来？</div>
+            <div style="font-size: 13px; color: #A0714F; letter-spacing: 0.3px;">wǒ xiǎng qù páshān, nǐ yào bu yào yìqǐ lái?</div>
+            <div style="font-size: 13px; color: #6B6258;">山登りに行きたいんだけど、一緒に来る？</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:09 – 0:12</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73; font-weight: 500;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">好啊，几点出发？</div>
+            <div style="font-size: 13px; color: #A0714F; letter-spacing: 0.3px;">hǎo a, jǐ diǎn chūfā?</div>
+            <div style="font-size: 13px; color: #6B6258;">いいね、何時に出発？</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:12 – 0:18</span>
+              <span style="background: #F7ECD9; color: #9A6B1F; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;">要確認</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #B5543A; font-weight: 700;"><span style="width: 16px; height: 16px; border-radius: 5px; background: #B5543A; color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">✓</span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">早上七点吧，山上人少一点。</div>
+            <div style="font-size: 13px; color: #A0714F; letter-spacing: 0.3px;">zǎoshang qī diǎn ba, shānshàng rén shǎo yìdiǎn.</div>
+            <div style="font-size: 13px; color: #6B6258;">朝7時にしよう、山の上は人が少なめだから。</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:18 – 0:22</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73; font-weight: 500;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">那我们在地铁站见面吧。</div>
+            <div style="font-size: 13px; color: #A0714F; letter-spacing: 0.3px;">nà wǒmen zài dìtiě zhàn jiànmiàn ba.</div>
+            <div style="font-size: 13px; color: #6B6258;">じゃあ地下鉄の駅で会おう。</div>
+          </div>
+        </div>
+        <div style="background: #2B2622; padding: 12px 18px 20px 18px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <span style="font-size: 20px; color: #CDC3B4;">⏮</span>
+              <span style="width: 46px; height: 46px; border-radius: 50%; background: #B5543A; display: flex; align-items: center; justify-content: center; gap: 4px;"><span style="width: 5px; height: 16px; background: #FFF; border-radius: 2px;"></span><span style="width: 5px; height: 16px; background: #FFF; border-radius: 2px;"></span></span>
+              <span style="font-size: 20px; color: #CDC3B4;">⏭</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="border: 1px solid #55493E; color: #B5543A; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: rgba(181,84,58,0.15);">🔁 リピート</span>
+              <span style="border: 1px solid #55493E; color: #E8E0D3; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px;">0.75×</span>
+              <span style="color: #8A7F73; font-size: 14px;">⌃</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 10px; color: #8A7F73;">
+            <span>0:06</span>
+            <div style="flex: 1; height: 4px; background: #4A4038; border-radius: 99px; position: relative;"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48%; background: #B5543A; border-radius: 99px;"></div></div>
+            <span>12:48</span>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #8A7F73; max-width: 390px; line-height: 1.6;">カードタップで区間頭にシーク再生。下部バーは常時1段（再生系のみ）、⌃でピンイン/翻訳トグルを展開（<a href="#1d">1d</a>）。「要確認」バッジは表示のみでフィルタ対象外</div>
+    </div>
+
+    <!-- ============ 1d 学習・再生（展開＋編集＋トグル展開） ============ -->
+    <div id="1d" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1d</span>
+        <span style="font-size: 14px; font-weight: 700;">14.3–14.4 カード展開・編集モード・補正候補</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column;">
+        <div style="padding: 18px 16px 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #EBE2D4;">
+          <div style="width: 34px; height: 34px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">←</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">週末の登山の相談</div>
+            <div style="font-size: 11px; color: #8A7F73;">12:48 · 24区間 · 完了</div>
+          </div>
+          <div style="height: 34px; padding: 0 14px; border-radius: 10px; background: #B5543A; color: #FFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; flex-shrink: 0;">翻訳</div>
+        </div>
+        <div style="flex: 1; overflow: hidden; padding: 12px 14px 0 14px; display: flex; flex-direction: column; gap: 10px;">
+          <!-- 展開されたカード（表示のみ・メモ） -->
+          <div style="background: #FFFFFF; border: 1.5px solid #C9BDAC; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(60,45,30,0.08);">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:22 – 0:27</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #B5543A; font-weight: 700;"><span style="width: 16px; height: 16px; border-radius: 5px; background: #B5543A; color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">✓</span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 21px; font-weight: 600; line-height: 1.5;">记得带水和一些吃的。</div>
+            <div style="font-size: 13px; color: #A0714F;">jìde dài shuǐ hé yìxiē chī de.</div>
+            <div style="font-size: 13px; color: #6B6258;">水と食べ物を忘れずにね。</div>
+            <div style="border-top: 1px dashed #E5DCCE; padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+              <div style="background: #FAF6F0; border: 1px solid #EBE2D4; border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #6B6258;">📝 「记得〜」＝〜を忘れずに。よく聞き取れなかった</div>
+              <div style="display: flex; gap: 8px;">
+                <span style="flex: 1; text-align: center; border: 1px solid #D9CDBB; border-radius: 10px; padding: 8px 0; font-size: 12px; font-weight: 700; color: #6B6258; background: #FFF;">✎ 編集</span>
+                <span style="flex: 1.4; text-align: center; border: 1px solid #D9CDBB; border-radius: 10px; padding: 8px 0; font-size: 12px; font-weight: 700; color: #6B6258; background: #FFF;">✦ 補正候補を生成</span>
+              </div>
+            </div>
+          </div>
+          <!-- 編集モードのカード＋補正候補 -->
+          <div style="background: #FFFDF8; border: 1.5px solid #B5543A; border-radius: 16px; padding: 13px 15px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 20px rgba(181,84,58,0.14);">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px;">
+              <span style="color: #A69B8D;">0:12 – 0:18</span>
+              <span style="background: #F7ECD9; color: #9A6B1F; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;">要確認</span>
+              <span style="margin-left: auto; color: #B5543A; font-weight: 700;">編集モード</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 10px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">原文</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 8px 11px; font-family: 'Noto Serif SC', serif; font-size: 18px; background: #FFF;">早上七点吧，山上人少一点。</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 10px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">ピンイン</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 8px 11px; font-size: 13px; color: #A0714F; background: #FFF;">zǎoshang qī diǎn ba, shānshàng rén shǎo yìdiǎn.</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 10px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">翻訳</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 8px 11px; font-size: 13px; color: #2B2622; background: #FFF;">朝7時にしよう、山の上は人が少なめだから。</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span style="font-size: 11px; font-weight: 700; color: #B5543A; border-bottom: 1px solid #D98B6F; padding-bottom: 1px;">＋ この語をピンイン辞書に登録</span>
+            </div>
+            <div style="background: #F6EFE4; border: 1px solid #E3D5BE; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;">
+              <div style="font-size: 10px; font-weight: 700; color: #9A6B1F; letter-spacing: 1px;">✦ 補正候補（Ollama）</div>
+              <div style="font-family: 'Noto Serif SC', serif; font-size: 16px;">早上七点吧，山上人<span style="background: #F3DFC8; border-radius: 4px; padding: 0 2px;">会少一点</span>。</div>
+              <div style="font-size: 11px; color: #8A7F73;">理由：直後の「会」の聞き落としの可能性（文脈上自然）</div>
+              <div style="display: flex; gap: 8px;">
+                <span style="background: #B5543A; color: #FFF; font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 9px;">採用</span>
+                <span style="border: 1px solid #D9CDBB; color: #8A7F73; font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 9px;">却下</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+              <span style="border: 1px solid #D9CDBB; color: #8A7F73; font-size: 12px; font-weight: 700; padding: 8px 18px; border-radius: 10px;">キャンセル</span>
+              <span style="background: #2B2622; color: #FFF; font-size: 12px; font-weight: 700; padding: 8px 18px; border-radius: 10px;">保存</span>
+            </div>
+          </div>
+        </div>
+        <!-- プレイヤーバー（トグル展開状態） -->
+        <div style="background: #2B2622; padding: 12px 18px 20px 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #4A4038; padding-bottom: 11px;">
+            <div style="display: flex; align-items: center; gap: 18px; font-size: 12px;">
+              <label style="display: flex; align-items: center; gap: 7px; color: #E8E0D3; font-weight: 500; white-space: nowrap;"><span style="width: 34px; height: 20px; border-radius: 99px; background: #B5543A; position: relative; display: inline-block; flex-shrink: 0;"><span style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFF;"></span></span>ピンイン</label>
+              <label style="display: flex; align-items: center; gap: 7px; color: #E8E0D3; font-weight: 500; white-space: nowrap;"><span style="width: 34px; height: 20px; border-radius: 99px; background: #B5543A; position: relative; display: inline-block; flex-shrink: 0;"><span style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFF;"></span></span>翻訳</label>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span style="font-size: 11px; color: #8A7F73;"></span>
+              <span style="border: 1px solid #55493E; color: #8A7F73; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;">0.25</span>
+              <span style="border: 1px solid #55493E; color: #8A7F73; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;">0.5</span>
+              <span style="background: #B5543A; color: #FFF; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;">0.75</span>
+              <span style="border: 1px solid #55493E; color: #8A7F73; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;">1.0</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <span style="font-size: 20px; color: #CDC3B4;">⏮</span>
+              <span style="width: 46px; height: 46px; border-radius: 50%; background: #B5543A; color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 18px; padding-left: 3px;">▶</span>
+              <span style="font-size: 20px; color: #CDC3B4;">⏭</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="border: 1px solid #55493E; color: #E8E0D3; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px;">🔁 リピート</span>
+              <span style="color: #8A7F73; font-size: 14px;">⌄</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #8A7F73; max-width: 390px; line-height: 1.6;">上：タップ展開（メモ・編集・補正候補生成）。下：編集モード＋Ollama補正候補＋辞書登録ショートカット。バーはトグル展開状態（速度4段：0.25/0.5/0.75/1.0）</div>
+    </div>
+
+    <!-- ============ 1e 確認ダイアログ類 ============ -->
+    <div id="1e" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1e</span>
+        <span style="font-size: 14px; font-weight: 700;">14.5 翻訳メニュー・削除・再実行の確認UI</span>
+      </div>
+      <div style="width: 390px; display: flex; flex-direction: column; gap: 20px;">
+        <!-- 翻訳メニュー -->
+        <div style="background: #FAF6F0; border-radius: 20px; border: 1px solid #DFD6C8; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 11px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">「翻訳」タップ時の簡易メニュー</div>
+          <div style="align-self: flex-end; background: #FFFFFF; border: 1px solid #E5DCCE; border-radius: 14px; box-shadow: 0 12px 30px rgba(60,45,30,0.18); overflow: hidden; width: 210px;">
+            <div style="padding: 13px 16px; font-size: 14px; font-weight: 500; border-bottom: 1px solid #F0E8DA; display: flex; justify-content: space-between; align-items: center;">全区間を翻訳<span style="color: #A69B8D; font-size: 11px;">24件</span></div>
+            <div style="padding: 13px 16px; font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; align-items: center;">未翻訳のみ翻訳<span style="color: #A69B8D; font-size: 11px;">5件</span></div>
+          </div>
+          <div style="font-size: 11px; color: #A69B8D; line-height: 1.6;">「選択区間のみ」は初期実装では見送り。手動編集済み（japanese_manual=1）は自動上書きしない</div>
+        </div>
+        <!-- 削除確認 -->
+        <div style="background: #FAF6F0; border-radius: 20px; border: 1px solid #DFD6C8; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 11px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">録音削除の確認ダイアログ</div>
+          <div style="background: #FFFFFF; border-radius: 18px; box-shadow: 0 16px 40px rgba(60,45,30,0.18); padding: 22px 20px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="font-size: 16px; font-weight: 700;">「週末の登山の相談」を削除しますか？</div>
+            <div style="font-size: 13px; color: #6B6258; line-height: 1.6;">以下のデータがすべて削除され、元に戻せません。</div>
+            <div style="background: #FAF3EE; border: 1px solid #EFDCD2; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #6B6258; display: flex; flex-direction: column; gap: 6px;">
+              <div>・音声ファイル（12:48）</div>
+              <div>・文字起こし結果（24区間）</div>
+              <div>・翻訳・ピンイン</div>
+              <div>・補正候補 2件</div>
+              <div>・要復習チェック 3件／メモ 2件</div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+              <span style="border: 1px solid #D9CDBB; color: #6B6258; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 11px;">キャンセル</span>
+              <span style="background: #A8432F; color: #FFF; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 11px;">削除する</span>
+            </div>
+          </div>
+        </div>
+        <!-- 再実行確認 -->
+        <div style="background: #FAF6F0; border-radius: 20px; border: 1px solid #DFD6C8; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 11px; font-weight: 700; color: #A69B8D; letter-spacing: 1px;">文字起こし再実行の確認ダイアログ（設定上書き付き）</div>
+          <div style="background: #FFFFFF; border-radius: 18px; box-shadow: 0 16px 40px rgba(60,45,30,0.18); padding: 22px 20px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="font-size: 16px; font-weight: 700;">文字起こしを再実行しますか？</div>
+            <div style="background: #F7ECD9; border: 1px solid #EBD9B8; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #7A5A1C; line-height: 1.7;">既存の文字起こし結果・翻訳・要復習チェック・メモは<b>すべて削除</b>されます。</div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">モデル（今回のみ上書き）</div>
+                <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; background: #FFF;"><span>mlx-community/whisper-large-v3</span><span style="color: #A69B8D;">⌄</span></div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                  <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">言語</div>
+                  <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; background: #FFF;"><span>zh（中国語）</span><span style="color: #A69B8D;">⌄</span></div>
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                  <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">temperature</div>
+                  <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; background: #FFF;">0.0</div>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+              <span style="border: 1px solid #D9CDBB; color: #6B6258; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 11px;">キャンセル</span>
+              <span style="background: #B5543A; color: #FFF; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 11px;">再実行する</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1f 設定 ============ -->
+    <div id="1f" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1f</span>
+        <span style="font-size: 14px; font-weight: 700;">14.6 設定（デフォルト文字起こし設定）</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; display: flex; flex-direction: column;">
+        <div style="padding: 22px 20px 14px 20px; display: flex; align-items: center; gap: 10px;">
+          <div style="width: 34px; height: 34px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">←</div>
+          <div style="font-size: 21px; font-weight: 700;">設定</div>
+        </div>
+        <div style="flex: 1; padding: 4px 16px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <div style="font-size: 14px; font-weight: 700;">デフォルト文字起こし設定</div>
+              <div style="font-size: 11px; color: #A69B8D; line-height: 1.6;">初回の文字起こしは常にこの設定で自動実行されます</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">Whisperモデル</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 11px 12px; font-size: 13px; display: flex; justify-content: space-between; background: #FDFBF7;"><span>mlx-community/whisper-large-v3</span><span style="color: #A69B8D;">⌄</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">言語指定</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 11px 12px; font-size: 13px; display: flex; justify-content: space-between; background: #FDFBF7;"><span>zh（中国語）</span><span style="color: #A69B8D;">⌄</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 11px; font-weight: 700; color: #A69B8D;">パラメータ（temperature）</div>
+              <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 11px 12px; font-size: 13px; background: #FDFBF7;">0.0</div>
+            </div>
+            <div style="align-self: flex-end; background: #2B2622; color: #FFF; font-size: 13px; font-weight: 700; padding: 10px 22px; border-radius: 11px;">保存</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <div style="font-size: 14px; font-weight: 700;">ピンイン辞書管理</div>
+              <div style="font-size: 11px; color: #A69B8D;">登録 8語 · 多音字の読みを補正</div>
+            </div>
+            <span style="color: #A69B8D; font-size: 16px;">›</span>
+          </div>
+          <div style="font-size: 11px; color: #A69B8D; line-height: 1.7; padding: 0 4px;">更新日時 2026/07/08 21:10<br>設定は app_settings（id="default"）として1件のみ保持</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1g ピンイン辞書管理 ============ -->
+    <div id="1g" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1g</span>
+        <span style="font-size: 14px; font-weight: 700;">14.6 ピンイン辞書管理</span>
+      </div>
+      <div style="width: 390px; height: 800px; background: #FAF6F0; border-radius: 28px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; position: relative; display: flex; flex-direction: column;">
+        <div style="padding: 22px 20px 14px 20px; display: flex; align-items: center; gap: 10px;">
+          <div style="width: 34px; height: 34px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">←</div>
+          <div style="flex: 1;">
+            <div style="font-size: 21px; font-weight: 700;">ピンイン辞書</div>
+            <div style="font-size: 12px; color: #8A7F73;">8語を登録中</div>
+          </div>
+        </div>
+        <div style="flex: 1; overflow: hidden; padding: 4px 16px 0 16px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px;">
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 600; min-width: 52px;">重庆</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+              <div style="font-size: 14px; color: #A0714F; font-weight: 500;">Chóngqìng</div>
+              <div style="font-size: 11px; color: #A69B8D;">地名。「zhòng」と誤読されやすい</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6B6258;">✎</span>
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #A8432F;">🗑</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px;">
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 600; min-width: 52px;">得</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+              <div style="font-size: 14px; color: #A0714F; font-weight: 500;">děi</div>
+              <div style="font-size: 11px; color: #A69B8D;">「〜しなければ」の意味の時のみ。助詞は de</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6B6258;">✎</span>
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #A8432F;">🗑</span>
+            </div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px;">
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 600; min-width: 52px;">银行</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+              <div style="font-size: 14px; color: #A0714F; font-weight: 500;">yínháng</div>
+              <div style="font-size: 11px; color: #A69B8D;">「xíng」と誤生成される場合の補正</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6B6258;">✎</span>
+              <span style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #A8432F;">🗑</span>
+            </div>
+          </div>
+          <!-- 追加フォーム -->
+          <div style="background: #FFFDF8; border: 1.5px dashed #C9BDAC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 700; color: #8A7F73;">＋ 新しい語を登録</div>
+            <div style="display: flex; gap: 8px;">
+              <div style="flex: 1; border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #A69B8D; background: #FFF;">漢字/語</div>
+              <div style="flex: 1.2; border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #A69B8D; background: #FFF;">正しいピンイン</div>
+            </div>
+            <div style="border: 1px solid #D9CDBB; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #A69B8D; background: #FFF;">適用条件メモ（任意）</div>
+            <div style="align-self: flex-end; background: #B5543A; color: #FFF; font-size: 13px; font-weight: 700; padding: 9px 20px; border-radius: 10px;">登録</div>
+          </div>
+        </div>
+        <div style="padding: 12px 16px 18px 16px; font-size: 11px; color: #A69B8D; line-height: 1.6;">学習画面の編集モード「この語をピンイン辞書に登録」からも同じデータを更新（<a href="#1d">1d</a>）</div>
+      </div>
+    </div>
+
+    <!-- ============ 1h 学習・再生（Mac幅） ============ -->
+    <div id="1h" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: #2B2622; color: #FDFBF7; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;">1h</span>
+        <span style="font-size: 14px; font-weight: 700;">14.3 学習・再生（Mac幅・レスポンシブ例）</span>
+      </div>
+      <div style="width: 1060px; height: 680px; background: #FAF6F0; border-radius: 20px; border: 1px solid #DFD6C8; box-shadow: 0 12px 32px rgba(60,45,30,0.10); overflow: hidden; display: flex; flex-direction: column;">
+        <div style="padding: 18px 28px 14px 28px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #EBE2D4;">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">←</div>
+          <div style="flex: 1;">
+            <div style="font-size: 18px; font-weight: 700;">週末の登山の相談</div>
+            <div style="font-size: 12px; color: #8A7F73;">12:48 · 24区間 · 完了 · 2026/07/10 14:32</div>
+          </div>
+          <div style="display: flex; background: #EFE7DA; border-radius: 12px; padding: 3px; gap: 3px; width: 260px;">
+            <div style="flex: 1; text-align: center; padding: 8px 0; border-radius: 9px; background: #FFFFFF; font-size: 13px; font-weight: 700; box-shadow: 0 1px 3px rgba(60,45,30,0.10);">全区間</div>
+            <div style="flex: 1; text-align: center; padding: 8px 0; border-radius: 9px; font-size: 13px; font-weight: 500; color: #8A7F73;">要復習のみ</div>
+          </div>
+          <div style="height: 38px; padding: 0 18px; border-radius: 11px; background: #B5543A; color: #FFF; font-size: 14px; font-weight: 700; display: flex; align-items: center;">翻訳</div>
+          <div style="width: 38px; height: 38px; border-radius: 11px; background: #FFFFFF; border: 1px solid #E5DCCE; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6B6258;">⋯</div>
+        </div>
+        <div style="flex: 1; overflow: hidden; padding: 16px 28px 0 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start;">
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:00 – 0:04</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; line-height: 1.5;">你周末有什么打算？</div>
+            <div style="font-size: 13px; color: #A0714F;">nǐ zhōumò yǒu shénme dǎsuàn?</div>
+            <div style="font-size: 13px; color: #6B6258;">週末は何か予定ある？</div>
+          </div>
+          <div style="background: #FFF9F3; border: 1.5px solid #D98B6F; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:04 – 0:09</span><span style="color: #B5543A; font-weight: 700;">▶ 再生中</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; line-height: 1.5;">我想去爬山，你要不要一起来？</div>
+            <div style="font-size: 13px; color: #A0714F;">wǒ xiǎng qù páshān, nǐ yào bu yào yìqǐ lái?</div>
+            <div style="font-size: 13px; color: #6B6258;">山登りに行きたいんだけど、一緒に来る？</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:09 – 0:12</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #8A7F73;"><span style="width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #C9BDAC; background: #FFF; display: inline-block;"></span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; line-height: 1.5;">好啊，几点出发？</div>
+            <div style="font-size: 13px; color: #A0714F;">hǎo a, jǐ diǎn chūfā?</div>
+            <div style="font-size: 13px; color: #6B6258;">いいね、何時に出発？</div>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E9E0D2; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A69B8D;">
+              <span>0:12 – 0:18</span>
+              <span style="background: #F7ECD9; color: #9A6B1F; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;">要確認</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #B5543A; font-weight: 700;"><span style="width: 16px; height: 16px; border-radius: 5px; background: #B5543A; color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">✓</span>要復習</label>
+            </div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; line-height: 1.5;">早上七点吧，山上人少一点。</div>
+            <div style="font-size: 13px; color: #A0714F;">zǎoshang qī diǎn ba, shānshàng rén shǎo yìdiǎn.</div>
+            <div style="font-size: 13px; color: #6B6258;">朝7時にしよう、山の上は人が少なめだから。</div>
+          </div>
+        </div>
+        <div style="background: #2B2622; padding: 12px 28px 16px 28px; display: flex; align-items: center; gap: 24px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <span style="font-size: 20px; color: #CDC3B4;">⏮</span>
+            <span style="width: 44px; height: 44px; border-radius: 50%; background: #B5543A; display: flex; align-items: center; justify-content: center; gap: 4px;"><span style="width: 5px; height: 15px; background: #FFF; border-radius: 2px;"></span><span style="width: 5px; height: 15px; background: #FFF; border-radius: 2px;"></span></span>
+            <span style="font-size: 20px; color: #CDC3B4;">⏭</span>
+          </div>
+          <div style="flex: 1; display: flex; align-items: center; gap: 10px; font-size: 11px; color: #8A7F73;">
+            <span>0:06</span>
+            <div style="flex: 1; height: 4px; background: #4A4038; border-radius: 99px; position: relative;"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 48%; background: #B5543A; border-radius: 99px;"></div></div>
+            <span>12:48</span>
+          </div>
+          <span style="border: 1px solid #55493E; color: #B5543A; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: rgba(181,84,58,0.15);">🔁 リピート</span>
+          <span style="border: 1px solid #55493E; color: #E8E0D3; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px;">0.75×</span>
+          <span style="color: #8A7F73; font-size: 14px;">⌃</span>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #8A7F73; max-width: 1060px; line-height: 1.6;">Mac幅ではカードを2カラムに。構成要素・操作はスマホ版（<a href="#1c">1c</a>）と同一</div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

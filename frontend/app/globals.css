@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* デザインモック（docs/ui-mock.html）から抽出したトークン */
+@theme {
+  --color-surface: #faf6f0;
+  --color-card: #ffffff;
+  --color-card-warm: #fffdf8;
+  --color-card-playing: #fff9f3;
+  --color-ink: #2b2622;
+  --color-muted: #6b6258;
+  --color-soft: #8a7f73;
+  --color-faint: #a69b8d;
+  --color-accent: #b5543a;
+  --color-accent-deep: #93402a;
+  --color-accent-soft: #d98b6f;
+  --color-pinyin: #a0714f;
+  --color-line: #e9e0d2;
+  --color-line-strong: #dfd6c8;
+  --color-line-mid: #e5dcce;
+  --color-line-soft: #ebe2d4;
+  --color-line-input: #d9cdbb;
+  --color-line-dashed: #c9bdac;
+  --color-ok-bg: #e4efe6;
+  --color-ok-text: #3e6b4e;
+  --color-warn-bg: #f7ecd9;
+  --color-warn-text: #9a6b1f;
+  --color-wait-bg: #ede7dd;
+  --color-wait-text: #7a7164;
+  --color-fail-bg: #f5e0da;
+  --color-fail-text: #a8432f;
+  --color-review-bg: #f6e7e0;
+  --color-danger: #a8432f;
+  --color-player: #2b2622;
+  --color-player-line: #4a4038;
+  --color-player-border: #55493e;
+  --color-player-text: #e8e0d3;
+  --color-player-muted: #cdc3b4;
+  --color-paper: #fdfbf7;
+  --font-sans: var(--font-noto-sans-jp), "Hiragino Sans", sans-serif;
+  --font-hanzi: var(--font-noto-serif-sc), "Songti SC", serif;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
