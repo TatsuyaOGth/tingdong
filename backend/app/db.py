@@ -4,6 +4,7 @@
 （recordings → transcription_runs → segments → correction_candidates）。
 """
 
+import json
 import sqlite3
 from datetime import datetime, timezone
 
@@ -123,6 +124,25 @@ def init_db() -> None:
             "UPDATE app_settings SET ollama_model = ? WHERE ollama_model IS NULL",
             (config.OLLAMA_MODEL,),
         )
+
+        # ループ型ハルシネーション対策: 旧デフォルト（temperature固定=0.0のみ）の
+        # ままのDBは、条件付け停止を含む新デフォルトへ移行する。ユーザーが手動で
+        # 変更済みの値（他のキーを含む等）は触らない
+        settings_row = conn.execute(
+            "SELECT params_json FROM app_settings WHERE id = 'default'"
+        ).fetchone()
+        if settings_row is not None:
+            try:
+                is_old_default = json.loads(settings_row["params_json"]) == {
+                    "temperature": 0.0
+                }
+            except (json.JSONDecodeError, TypeError):
+                is_old_default = False
+            if is_old_default:
+                conn.execute(
+                    "UPDATE app_settings SET params_json = ? WHERE id = 'default'",
+                    (config.DEFAULT_PARAMS_JSON,),
+                )
 
         # デフォルト設定を1行だけシード（仕様3.6。Ollama設定も同じ行に持つ）
         row = conn.execute(

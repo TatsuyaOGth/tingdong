@@ -78,6 +78,19 @@ function SettingsForm({
 }) {
   const [model, setModel] = useState(settings.whisper_model);
   const [language, setLanguage] = useState(settings.language_hint ?? "");
+  // temperature以外のパラメータ（condition_on_previous_text等）はUIで
+  // 編集しないが、保存時に消えないよう元の値を保持しておく
+  const otherParams = (() => {
+    try {
+      const parsed: unknown = JSON.parse(settings.params_json);
+      if (typeof parsed !== "object" || parsed === null) return {};
+      const rest = { ...(parsed as Record<string, unknown>) };
+      delete rest.temperature;
+      return rest;
+    } catch {
+      return {};
+    }
+  })();
   const [temperature, setTemperature] = useState(() => {
     try {
       return String(JSON.parse(settings.params_json).temperature ?? 0);
@@ -96,6 +109,7 @@ function SettingsForm({
         whisper_model: model.trim(),
         language_hint: language || null,
         params_json: JSON.stringify({
+          ...otherParams,
           temperature: Number.parseFloat(temperature) || 0,
         }),
         ollama_model: ollamaModel.trim() || null,

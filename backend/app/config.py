@@ -24,6 +24,9 @@ DEFAULT_WHISPER_MODEL = os.environ.get(
     "TINGDONG_WHISPER_MODEL", "mlx-community/whisper-large-v3"
 )
 DEFAULT_LANGUAGE_HINT = "zh"
-DEFAULT_PARAMS_JSON = '{"temperature": 0.0}'
+# temperatureは指定しない（mlx_whisper既定のフォールバック列 (0.0, 0.2, ...) に任せる）。
+# condition_on_previous_text=false で、ハルシネーションした文言が後続区間の
+# プロンプトに連鎖してループするのを防ぐ
+DEFAULT_PARAMS_JSON = '{"condition_on_previous_text": false}'
 
 ALLOWED_AUDIO_EXTS = {".m4a", ".mp3", ".wav"}
